@@ -4,8 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#071311">
-  <meta name="description" content="A recruiter-friendly walkthrough of Musa Scott's TCP security lab: SYN flooding, TCP reset spoofing, session hijacking, and reverse-shell analysis.">
+  <meta name="description" content="A walkthrough of Musa Scott's TCP security lab: SYN flooding, TCP reset spoofing, session hijacking, and reverse-shell analysis.">
   <title>TCP Security Lab | Musa Scott</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TCP Security Lab | Musa Scott">
+  <meta property="og:description" content="A hands-on lab walkthrough of SYN flooding, TCP reset spoofing, session hijacking, and reverse-shell analysis.">
+  <meta property="og:url" content="https://ms16001.github.io/project-tcp.html">
+  <meta property="og:image" content="https://ms16001.github.io/assets/05-session-hijacking.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -65,7 +72,7 @@
       <div class="shell">
         <div class="section-heading light-heading evidence-heading">
           <div><p class="section-number">EVIDENCE WALKTHROUGH</p><h2>Follow the investigation.</h2></div>
-          <p>Each original capture is paired with the signal a recruiter should look for.</p>
+          <p>Each original capture is paired with what to look for in it.</p>
         </div>
 
         <div class="evidence-list">
@@ -74,7 +81,7 @@
               <p class="evidence-step">01 / AVAILABILITY</p>
               <h3>SYN flood exhausts half-open connections</h3>
               <p>A C-based flood generator sends spoofed SYN requests to the victim's Telnet service while SYN cookies are disabled. The victim accumulates connections in <code>SYN_RECV</code>, and a legitimate connection attempt times out.</p>
-              <aside class="recruiter-note"><strong>Recruiter note</strong><span>Look at the upper-right terminal for multiple <code>SYN_RECV</code> entries and the center-right terminal for the timed-out Telnet connection.</span></aside>
+              <aside class="recruiter-note"><strong>What to look for</strong><span>Look at the upper-right terminal for multiple <code>SYN_RECV</code> entries and the center-right terminal for the timed-out Telnet connection.</span></aside>
             </div>
             <figure>
               <a href="assets/01-syn-flood.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/01-syn-flood.jpg" alt="SYN flood lab showing half-open SYN_RECV connections and a timed-out Telnet attempt" loading="lazy"></a>
@@ -87,7 +94,7 @@
               <p class="evidence-step">02 / MITIGATION</p>
               <h3>SYN cookies preserve legitimate access</h3>
               <p>I repeated the flood with <code>net.ipv4.tcp_syncookies=1</code>. The attacker process remains active, but the legitimate client establishes a Telnet session—showing how the mitigation avoids allocating state for every unverified request.</p>
-              <aside class="recruiter-note"><strong>Recruiter note</strong><span>The top-right terminal confirms SYN cookies are enabled; the lower-right terminal shows the legitimate client reaching the victim login prompt.</span></aside>
+              <aside class="recruiter-note"><strong>What to look for</strong><span>The top-right terminal confirms SYN cookies are enabled; the lower-right terminal shows the legitimate client reaching the victim login prompt.</span></aside>
             </div>
             <figure>
               <a href="assets/02-syn-cookies.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/02-syn-cookies.jpg" alt="SYN cookie comparison showing the mitigation enabled and a legitimate Telnet connection succeeding during the flood" loading="lazy"></a>
@@ -100,7 +107,7 @@
               <p class="evidence-step">03 / INTEGRITY</p>
               <h3>A forged reset terminates the session</h3>
               <p>After reading the live connection's addresses, ports, and sequence state in Wireshark, I built a Scapy packet with the RST flag set. The forged in-window reset is accepted and the Telnet session closes.</p>
-              <aside class="recruiter-note"><strong>Recruiter note</strong><span>Wireshark highlights the red RST frames. The lower-left terminal records “Connection closed by foreign host” after the crafted packet is sent.</span></aside>
+              <aside class="recruiter-note"><strong>What to look for</strong><span>Wireshark highlights the red RST frames. The lower-left terminal records “Connection closed by foreign host” after the crafted packet is sent.</span></aside>
             </div>
             <figure>
               <a href="assets/03-manual-rst.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/03-manual-rst.jpg" alt="Manual TCP reset experiment with a crafted Scapy RST packet, Wireshark evidence, and a closed Telnet session" loading="lazy"></a>
@@ -113,7 +120,7 @@
               <p class="evidence-step">04 / AUTOMATION</p>
               <h3>Traffic monitoring automates reset injection</h3>
               <p>I extended the reset test into a Scapy sniffer that watches Telnet traffic and builds a corresponding reset from observed packet fields. Repeated terminal messages and Wireshark RST frames show the automated logic firing for both directions.</p>
-              <aside class="recruiter-note"><strong>Recruiter note</strong><span>The upper-left terminal is the live script output; the red packet rows on the right independently confirm the injected RST traffic.</span></aside>
+              <aside class="recruiter-note"><strong>What to look for</strong><span>The upper-left terminal is the live script output; the red packet rows on the right independently confirm the injected RST traffic.</span></aside>
             </div>
             <figure>
               <a href="assets/04-automated-rst.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/04-automated-rst.jpg" alt="Automated Scapy reset script monitoring Telnet traffic with repeated RST packets visible in Wireshark" loading="lazy"></a>
@@ -126,7 +133,7 @@
               <p class="evidence-step">05 / SESSION TRUST</p>
               <h3>In-window data is accepted as legitimate</h3>
               <p>Using the active session's sequence and acknowledgment values, I injected a command into the Telnet stream. The victim executed the payload, and the listener received the contents of the lab's sample secret file.</p>
-              <aside class="recruiter-note"><strong>Recruiter note</strong><span>The script and Wireshark values appear across the top. The lower-right listener receiving “secret message!” is the outcome to verify.</span></aside>
+              <aside class="recruiter-note"><strong>What to look for</strong><span>The script and Wireshark values appear across the top. The lower-right listener receiving “secret message!” is the outcome to verify.</span></aside>
             </div>
             <figure>
               <a href="assets/05-session-hijacking.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/05-session-hijacking.jpg" alt="Controlled session-hijacking lab showing packet fields, injected command, and sample secret text received by a listener" loading="lazy"></a>
@@ -139,7 +146,7 @@
               <p class="evidence-step">06 / IMPACT</p>
               <h3>Injected data establishes a reverse shell</h3>
               <p>I replaced the single command with a reverse-shell payload and used Netcat as the listener. The callback reaches the attacker, and the shell can enumerate the victim's lab directory—demonstrating the impact of session injection on an unencrypted administrative protocol.</p>
-              <aside class="recruiter-note"><strong>Recruiter note</strong><span>The upper-left terminal shows the crafted payload. The lower-left listener receives the callback and prints <code>/home/seed</code> plus the lab directory listing.</span></aside>
+              <aside class="recruiter-note"><strong>What to look for</strong><span>The upper-left terminal shows the crafted payload. The lower-left listener receives the callback and prints <code>/home/seed</code> plus the lab directory listing.</span></aside>
             </div>
             <figure>
               <a href="assets/06-reverse-shell.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/06-reverse-shell.jpg" alt="Controlled reverse-shell experiment with injected payload, packet capture, Netcat callback, and victim directory listing" loading="lazy"></a>
