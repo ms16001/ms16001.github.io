@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#071311">
-  <meta name="description" content="Musa Scott's cybersecurity portfolio: network-security labs, operational IT experience, and evidence-led technical analysis.">
+  <meta name="description" content="Musa Scott: cybersecurity analyst with healthcare IT security experience, Army leadership, an NYU Tandon M.S., and hands-on security labs.">
   <title>Musa Scott | Cybersecurity Portfolio</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Musa Scott | Cybersecurity Portfolio">
-  <meta property="og:description" content="Musa Scott's cybersecurity portfolio: network-security labs, operational IT experience, and evidence-led technical analysis.">
+  <meta property="og:description" content="Cybersecurity analyst with real incident experience in healthcare IT, Army leadership, an NYU Tandon M.S., and hands-on security labs.">
   <meta property="og:url" content="https://ms16001.github.io/">
   <meta property="og:image" content="https://ms16001.github.io/assets/05-session-hijacking.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -27,6 +27,7 @@
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
       <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
         <a href="#about">About</a>
+        <a href="#field">Field work</a>
         <a href="#work">Lab</a>
         <a href="#experience">Experience</a>
         <a href="#credentials">Credentials</a>
@@ -38,9 +39,9 @@
   <main id="main">
     <section class="hero shell" id="top">
       <div class="hero-copy">
-        <p class="eyebrow"><span></span> Security operations · Network defense · IT leadership</p>
+        <p class="eyebrow"><span></span> Security operations · Incident response · IT leadership</p>
         <h1>Security work,<br><em>explained with evidence.</em></h1>
-        <p class="hero-lede">I'm Musa Scott—a U.S. Army veteran and cybersecurity professional who combines hands-on technical investigation with real-world IT operations experience.</p>
+        <p class="hero-lede">I'm Musa Scott, a cybersecurity analyst headed for the security operations center. I've run security for a healthcare provider, worked a real ransomware incident, and led soldiers through two combat deployments. Now I document my work so you can check it.</p>
         <div class="actions">
           <a class="button button-primary" href="project-tcp.html">View featured lab <span aria-hidden="true">↗</span></a>
           <a class="button button-secondary" href="https://www.linkedin.com/in/musa-scott/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
@@ -50,22 +51,22 @@
       <aside class="hero-panel" aria-label="Professional focus">
         <div class="panel-grid" aria-hidden="true"></div>
         <p class="panel-kicker">CURRENT FOCUS</p>
-        <h2>From packet capture<br>to business impact.</h2>
-        <p>I investigate what happened, document how I know, and translate the technical details into clear defensive action.</p>
+        <h2>From the help desk<br>to incident response.</h2>
+        <p>I read the logs, find the cause, fix it, and explain it to the people who have to make the call.</p>
         <div class="hero-facts">
           <div><span>Education</span><strong>NYU Tandon M.S.</strong></div>
           <div><span>Certification</span><strong>CompTIA Security+</strong></div>
-          <div><span>Perspective</span><strong>Army veteran</strong></div>
+          <div><span>Clearance</span><strong>Secret-eligible</strong></div>
         </div>
       </aside>
     </section>
 
     <section class="signal-strip" aria-label="Core capabilities">
       <div class="shell signal-inner">
-        <span>Packet analysis</span><i aria-hidden="true"></i>
-        <span>Incident investigation</span><i aria-hidden="true"></i>
-        <span>Network security</span><i aria-hidden="true"></i>
-        <span>Infrastructure operations</span>
+        <span>Log analysis</span><i aria-hidden="true"></i>
+        <span>Incident response</span><i aria-hidden="true"></i>
+        <span>Identity &amp; access</span><i aria-hidden="true"></i>
+        <span>Network defense</span>
       </div>
     </section>
 
@@ -76,8 +77,27 @@
           <h2>Technical depth.<br><span>Operational judgment.</span></h2>
         </div>
         <div class="prose">
-          <p>My background spans enterprise IT support, infrastructure administration, security troubleshooting, and operational leadership. That experience shapes how I work: establish the facts, understand the environment, identify the risk, and communicate what matters.</p>
-          <p>Graduate study at NYU Tandon strengthened that foundation through networking, digital forensics, cryptography, and systems security. The projects here are selected because I can support them with original evidence and explain the decisions behind the work.</p>
+          <p>I started out in the Army as a logistics specialist, keeping parts, data, and satellite links working for about 1,000 soldiers across two combat deployments.</p>
+          <p>After the Army I joined a Bronx mental health provider on the help desk and grew into running its IT and security. I ended up dealing with real problems: a privileged account locked out every day for two months, a ransomware attack on a file server, and a network that needed MFA and least-privilege access put in place.</p>
+          <p>From there I moved into security full-time. I finished an M.S. in Computer Science &amp; Engineering with a cybersecurity concentration at NYU Tandon, earned Security+, and I'm taking CySA+ in December 2026. The labs on this site are where I keep practicing.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section defense-section" id="field">
+      <div class="shell">
+        <div class="section-heading">
+          <div>
+            <p class="section-number">02 / FROM THE FIELD</p>
+            <h2>Real incidents, real fixes.</h2>
+          </div>
+          <p>Work done on a live healthcare network of about 100 devices and more than 100 users.</p>
+        </div>
+        <div class="defense-grid">
+          <article><span>INVESTIGATION</span><h3>Two months of lockouts, ended</h3><p>A privileged account locked out every day. I read Windows authentication logs and Process Monitor data, found an admin workstation running an unfamiliar service on a nonstandard port, traced it to an external IP, and blocked it at the firewall.</p></article>
+          <article><span>INCIDENT RESPONSE</span><h3>Ransomware on a file server</h3><p>I preserved the server for forensic examination, escalated to an outside investigation team, and briefed leadership. The entry point was a phishing email with a PDF attachment sent to a user with admin rights.</p></article>
+          <article><span>IDENTITY &amp; ACCESS</span><h3>MFA and least privilege</h3><p>I turned on MFA for every user through Intune and Group Policy, then rebuilt Active Directory groups around department roles so people had only the access their jobs needed.</p></article>
+          <article><span>HARDENING &amp; AUTOMATION</span><h3>Fewer open doors, faster setup</h3><p>I scanned 85+ devices with Nmap and closed the ports and services nobody needed. A Python script I wrote cut account setup from 30 minutes to 5.</p></article>
         </div>
       </div>
     </section>
@@ -86,7 +106,7 @@
       <div class="shell">
         <div class="section-heading light-heading">
           <div>
-            <p class="section-number">02 / FEATURED WORK</p>
+            <p class="section-number">03 / FEATURED LAB</p>
             <h2>A protocol attack, traced end to end.</h2>
           </div>
           <p>Authorized experiments in an isolated SEED Labs Docker environment.</p>
@@ -119,26 +139,26 @@
       <div class="shell">
         <div class="section-heading">
           <div>
-            <p class="section-number">03 / EXPERIENCE</p>
-            <h2>Experience beyond the lab.</h2>
+            <p class="section-number">04 / EXPERIENCE</p>
+            <h2>Where the experience comes from.</h2>
           </div>
-          <p>Technology leadership, investigations, and accountable operations.</p>
+          <p>Four years in healthcare IT and security, and five years leading soldiers.</p>
         </div>
         <div class="experience-list">
           <article>
             <span class="experience-index">01</span>
             <div><p class="role-label">IT LEADERSHIP · MOSAIC MENTAL HEALTH · 2021–2023</p><h3>Associate Director of Information Systems</h3></div>
-            <p>Supported enterprise IT operations, access controls, infrastructure security, end-user services, Group Policy, VPN connectivity, and application migration.</p>
+            <p>Ran security and operations across workstations, laptops, servers, a Cisco ASA firewall, and a Barracuda WAF. Restored the site-to-site VPN for about 100 remote employees, led a copper-to-fiber migration that avoided about $100K in proposed costs, and moved the billing system to an Oracle-hosted environment.</p>
           </article>
           <article>
             <span class="experience-index">02</span>
-            <div><p class="role-label">TECHNICAL OPERATIONS</p><h3>IT support &amp; systems administration</h3></div>
-            <p>Investigated recurring system and account issues, supported endpoint environments, and helped maintain reliable business technology operations.</p>
+            <div><p class="role-label">TECHNICAL OPERATIONS · MOSAIC MENTAL HEALTH · 2019–2021</p><h3>IT Support Specialist</h3></div>
+            <p>Handled level 1 and 2 support for more than 100 users, patched and configured Windows servers and workstations, and moved the ticketing system to the cloud.</p>
           </article>
           <article>
             <span class="experience-index">03</span>
-            <div><p class="role-label">MILITARY LEADERSHIP · LOGISTICS SPECIALIST (92A)</p><h3>United States Army</h3></div>
-            <p>Led a team of 7 and managed a $30M budget, accounting for roughly $10M in armored-vehicle and weapon-system parts. Served on overseas deployments; awarded two Army Achievement Medals.</p>
+            <div><p class="role-label">MILITARY LEADERSHIP · FORT RILEY, KS · 2012–2017</p><h3>U.S. Army, Logistics Operations Specialist (92A)</h3></div>
+            <p>Led a team of 7 supporting about 1,000 soldiers across six units. Managed a $30M budget and about $10M in spare parts, kept satellite supply links and unit databases running overseas, and helped reach a 98% combat-readiness rating across two deployments. Two Army Achievement Medals.</p>
           </article>
         </div>
       </div>
@@ -147,13 +167,15 @@
     <section class="section section-tint" id="credentials">
       <div class="shell credentials-layout">
         <div class="section-title">
-          <p class="section-number">04 / CREDENTIALS</p>
+          <p class="section-number">05 / CREDENTIALS</p>
           <h2>Built through study<br><span>and application.</span></h2>
         </div>
         <div class="credentials-list">
           <article><span>Graduate education</span><h3>NYU Tandon School of Engineering</h3><p>M.S., Computer Science &amp; Engineering · Cybersecurity concentration · May 2026</p></article>
-          <article><span>Industry certification</span><h3>CompTIA Security+</h3><p>SY0-701 · Certified July 2026 · Security concepts, risk management, operations, and network security</p></article>
-          <article><span>Professional training</span><h3>Fullstack Academy</h3><p>Cybersecurity Analytics Bootcamp · April 2023</p></article>
+          <article><span>Industry certification</span><h3>CompTIA Security+</h3><p>SY0-701 · Certified July 2026</p></article>
+          <article><span>In progress</span><h3>CompTIA CySA+</h3><p>Exam scheduled December 2026</p></article>
+          <article><span>Professional training</span><h3>Fullstack Academy</h3><p>Cybersecurity Analytics Certificate · April 2023</p></article>
+          <article><span>Undergraduate education</span><h3>Berkeley College</h3><p>B.S., Information Technology Management · 2019</p></article>
         </div>
       </div>
     </section>
@@ -161,9 +183,9 @@
     <section class="contact-section" id="contact">
       <div class="shell contact-inner">
         <div>
-          <p class="section-number">05 / CONNECT</p>
+          <p class="section-number">06 / CONNECT</p>
           <h2>Let's talk security.</h2>
-          <p>Explore the code and evidence behind my work, or connect with me about cybersecurity and IT opportunities.</p>
+          <p>I'm looking for SOC and security analyst roles in the New York area. Let's connect.</p>
         </div>
         <div class="contact-actions">
           <a class="button button-light" href="https://www.linkedin.com/in/musa-scott/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
