@@ -2,7 +2,13 @@
 
 This repository powers [ms16001.github.io](https://ms16001.github.io), a recruiter-focused professional portfolio for cybersecurity and IT work.
 
-## Featured case study
+## Case studies
+
+### SOC home lab (`project-soc-lab.html`)
+
+Part 1 documents building a small enterprise SOC on an Apple Silicon Mac: a Samba Active Directory domain controller, a domain-joined Windows 11 workstation with Sysmon, and Splunk collecting Windows, Sysmon, Linux, and Samba audit logs. Full build notes live in the [soc-home-lab](https://github.com/ms16001/soc-home-lab) repository.
+
+### TCP attacks & defensive analysis (`project-tcp.html`)
 
 The TCP security lab documents six stages of an authorized SEED Labs investigation:
 

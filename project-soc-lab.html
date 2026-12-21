@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071311">
+  <meta name="description" content="Musa Scott's SOC home lab: a Splunk SIEM fed by a Samba Active Directory domain controller and a Windows 11 endpoint with Sysmon, built on an Apple Silicon Mac.">
+  <title>SOC Home Lab | Musa Scott</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SOC Home Lab | Musa Scott">
+  <meta property="og:description" content="Building a small enterprise SOC from scratch: Splunk, Active Directory, Windows 11, Sysmon, and the log pipeline between them.">
+  <meta property="og:url" content="https://ms16001.github.io/project-soc-lab.html">
+  <meta property="og:image" content="https://ms16001.github.io/assets/soc/15-sysmon-events.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html"><span class="brand-mark">MS</span><span>Musa Scott<small>Cybersecurity Portfolio</small></span></a>
+      <nav class="site-nav case-nav" aria-label="Case study navigation">
+        <a href="index.html">Portfolio</a>
+        <a href="https://github.com/ms16001/soc-home-lab" target="_blank" rel="noopener noreferrer">Lab repo ↗</a>
+        <a class="nav-cta" href="#evidence">Evidence</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="case-hero shell">
+      <p class="eyebrow"><span></span> Case study · Security operations · Part 1: lab build</p>
+      <h1>A working SOC,<br><em>built from nothing.</em></h1>
+      <p class="case-lede">I built a small enterprise network on one laptop: an Active Directory domain controller, a domain-joined Windows 11 workstation, and a Splunk SIEM collecting Windows, Sysmon, Linux, and directory audit logs. Every component is free, and every step is documented with evidence.</p>
+      <div class="case-meta">
+        <div><span>Environment</span><strong>VMware Fusion · Samba AD · Windows 11</strong></div>
+        <div><span>Tooling</span><strong>Splunk · Sysmon · Universal Forwarder</strong></div>
+        <div><span>Focus</span><strong>Log pipeline &amp; detection readiness</strong></div>
+      </div>
+    </section>
+
+    <section class="case-summary">
+      <div class="shell summary-grid">
+        <div>
+          <p class="section-number">EXECUTIVE SUMMARY</p>
+          <h2>Why build it.</h2>
+        </div>
+        <div class="prose">
+          <p>A SOC analyst is only as good as the telemetry in front of them. Before I could practice detecting attacks, I needed the same pieces an enterprise SOC depends on: an identity provider, managed endpoints, a SIEM, and a reliable pipeline carrying logs between them.</p>
+          <p>The hardware made it harder. Splunk has no build for Apple Silicon, and the lab had to fit in 16 GB of RAM. I ran Splunk in Docker under x86 emulation and used Samba as a lightweight Active Directory domain controller. Part 1 covers the build and the problems I solved along the way. Part 2 will cover attack scenarios, detections, and remediation.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="lab-map section">
+      <div class="shell">
+        <div class="section-heading">
+          <div><p class="section-number">LAB TOPOLOGY</p><h2>Three systems. Four log sources.</h2></div>
+          <p>Private addresses shown are limited to an isolated virtual lab network. Both the endpoint and the domain controller forward their logs to Splunk.</p>
+        </div>
+        <div class="topology" role="img" aria-label="WIN11-01 at 192.168.50.20 authenticates to domain controller DC01 at 192.168.50.10. Both forward logs to Splunk at 192.168.50.1 on TCP port 9997.">
+          <div class="node"><span>ENDPOINT · WIN11-01</span><strong>192.168.50.20</strong><small>Windows 11, Sysmon, forwarder</small></div>
+          <div class="flow"><span>KERBEROS · LDAP · DNS</span></div>
+          <div class="node"><span>DOMAIN CONTROLLER · DC01</span><strong>192.168.50.10</strong><small>Samba AD, audit logs, forwarder</small></div>
+          <div class="flow"><span>LOGS → TCP / 9997</span></div>
+          <div class="node"><span>SIEM · SPLUNK</span><strong>192.168.50.1</strong><small>Docker on the Mac host</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="evidence-section" id="evidence">
+      <div class="shell">
+        <div class="section-heading light-heading evidence-heading">
+          <div><p class="section-number">EVIDENCE WALKTHROUGH</p><h2>Follow the build.</h2></div>
+          <p>Each original capture is paired with what to look for in it. Personal usernames have been redacted.</p>
+        </div>
+
+        <div class="evidence-list">
+          <article class="evidence-card">
+            <div class="evidence-copy">
+              <p class="evidence-step">01 / SIEM</p>
+              <h3>Splunk with an index per log source</h3>
+              <p>Splunk Enterprise runs as an x86 container on the Mac through Rosetta emulation, listening for forwarders on port 9997. I created separate indexes for Windows event logs, Sysmon, Linux, and Samba so searches, retention, and access can be scoped per source, as they would be in an enterprise.</p>
+              <aside class="recruiter-note"><strong>What to look for</strong><span>The four custom indexes, <code>linux</code>, <code>samba</code>, <code>sysmon</code>, and <code>wineventlog</code>, all Active and still empty before any forwarder was connected.</span></aside>
+            </div>
+            <figure>
+              <a href="assets/soc/03-indexes.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/soc/03-indexes.jpg" alt="Splunk Indexes page listing the linux, samba, sysmon, and wineventlog indexes as Active" loading="lazy"></a>
+              <figcaption><span>Evidence 01</span> One index per data source.</figcaption>
+            </figure>
+          </article>
+
+          <article class="evidence-card reverse">
+            <div class="evidence-copy">
+              <p class="evidence-step">02 / IDENTITY</p>
+              <h3>An Active Directory domain on Linux</h3>
+              <p>Windows Server would not fit the hardware, so I provisioned the domain <code>soclab.internal</code> with Samba on Ubuntu Server. Provisioning failed twice on missing packages; I traced each error to the Samba packaging on this Ubuntu release and fixed it.</p>
+              <aside class="recruiter-note"><strong>What to look for</strong><span>The service is <em>active (running)</em> and "ready to serve connections", with the Kerberos (kdc), LDAP, DNS, and RPC tasks that make it a domain controller.</span></aside>
+            </div>
+            <figure>
+              <a href="assets/soc/04-samba-ad-dc-running.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/soc/04-samba-ad-dc-running.jpg" alt="systemctl status output showing samba-ad-dc active and running with kdc, ldap, and dns tasks" loading="lazy"></a>
+              <figcaption><span>Evidence 02</span> Samba AD domain controller online.</figcaption>
+            </figure>
+          </article>
+
+          <article class="evidence-card">
+            <div class="evidence-copy">
+              <p class="evidence-step">03 / POLICY</p>
+              <h3>Users, groups, and a lockout policy to test</h3>
+              <p>I created organizational units, standard users, an IT admin in Domain Admins, and a service account, then set the lockout policy to 5 failed attempts. That policy is what brute-force and password-spraying scenarios will trip in Part 2.</p>
+              <aside class="recruiter-note"><strong>What to look for</strong><span>The user list, password complexity on, and <code>Account lockout threshold (attempts): 5</code> with a 15-minute duration and reset window.</span></aside>
+            </div>
+            <figure>
+              <a href="assets/soc/07-users-lockout-policy.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/soc/07-users-lockout-policy.jpg" alt="Terminal listing domain users and the domain password and lockout policy" loading="lazy"></a>
+              <figcaption><span>Evidence 03</span> Lockout threshold set to 5 attempts.</figcaption>
+            </figure>
+          </article>
+
+          <article class="evidence-card reverse">
+            <div class="evidence-copy">
+              <p class="evidence-step">04 / ENDPOINT</p>
+              <h3>A Windows 11 workstation joins the domain</h3>
+              <p>WIN11-01 runs Windows 11 on ARM. The first domain join failed because the VM's network adapter had not saved to the lab network; after fixing it, the machine joined and a domain user signed in.</p>
+              <aside class="recruiter-note"><strong>What to look for</strong><span><code>whoami</code> returns <code>soclab\jdoe</code>, and <code>nltest</code> finds DC01 with the PDC, KDC, LDAP, and DNS flags.</span></aside>
+            </div>
+            <figure>
+              <a href="assets/soc/10-win11-domain-login.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/soc/10-win11-domain-login.jpg" alt="PowerShell on WIN11-01 showing a domain user login and nltest locating the domain controller" loading="lazy"></a>
+              <figcaption><span>Evidence 04</span> Domain user signed in on the endpoint.</figcaption>
+            </figure>
+          </article>
+
+          <article class="evidence-card">
+            <div class="evidence-copy">
+              <p class="evidence-step">05 / TELEMETRY</p>
+              <h3>Sysmon adds endpoint visibility</h3>
+              <p>Native Windows logs miss most process and network detail, so I installed Sysmon (the ARM64 build) with the community SwiftOnSecurity configuration. It records process creation, network connections, and file and registry changes.</p>
+              <aside class="recruiter-note"><strong>What to look for</strong><span>The configuration validated, the SysmonDrv driver loaded, and the <code>sysmon64a</code> service started successfully.</span></aside>
+            </div>
+            <figure>
+              <a href="assets/soc/12-sysmon-installed.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/soc/12-sysmon-installed.jpg" alt="Sysmon installation output showing the driver and service started" loading="lazy"></a>
+              <figcaption><span>Evidence 05</span> Sysmon installed with a tuned configuration.</figcaption>
+            </figure>
+          </article>
+
+          <article class="evidence-card reverse">
+            <div class="evidence-copy">
+              <p class="evidence-step">06 / INGESTION</p>
+              <h3>First Windows events reach the SIEM</h3>
+              <p>A Splunk Universal Forwarder on WIN11-01 sends the Security, System, and Application logs to the <code>wineventlog</code> index. Sysmon was not arriving yet: the forwarder's service account could not read the Sysmon channel, so I moved it to LocalSystem.</p>
+              <aside class="recruiter-note"><strong>What to look for</strong><span>Three sourcetypes (Application, Security, System) from host WIN11-01 in a <code>stats count by index, sourcetype, host</code> search. The full-size capture in the lab repo shows the counts.</span></aside>
+            </div>
+            <figure>
+              <a href="assets/soc/14-first-data-wineventlog.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/soc/14-first-data-wineventlog.jpg" alt="Splunk search showing Application, Security, and System event counts from WIN11-01" loading="lazy"></a>
+              <figcaption><span>Evidence 06</span> Windows event logs flowing into Splunk.</figcaption>
+            </figure>
+          </article>
+
+          <article class="evidence-card">
+            <div class="evidence-copy">
+              <p class="evidence-step">07 / TROUBLESHOOTING</p>
+              <h3>Events hidden by a wrong clock</h3>
+              <p>Sysmon data was arriving but did not show up in "Last 15 minutes". The endpoint's time zone was wrong, so events were stamped about three hours in the future. I fixed the time zone and synced the clock to the domain controller, which also matters for Kerberos and for accurate incident timelines.</p>
+              <aside class="recruiter-note"><strong>What to look for</strong><span>1,692 Sysmon events from WIN11-01, with an Event ID 1 (process creation) record expanded in XML.</span></aside>
+            </div>
+            <figure>
+              <a href="assets/soc/15-sysmon-events.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/soc/15-sysmon-events.jpg" alt="Splunk search of index sysmon showing 1,692 events and a process creation event" loading="lazy"></a>
+              <figcaption><span>Evidence 07</span> Sysmon events searchable after the time fix.</figcaption>
+            </figure>
+          </article>
+
+          <article class="evidence-card reverse">
+            <div class="evidence-copy">
+              <p class="evidence-step">08 / COVERAGE</p>
+              <h3>The domain controller reports in</h3>
+              <p>The Linux forwarder on DC01 sends system logs and Samba's JSON authentication audit logs. Two fixes were needed: file permissions so the forwarder could read the Samba logs, and installing rsyslog because this Ubuntu kept logs only in the journal.</p>
+              <aside class="recruiter-note"><strong>What to look for</strong><span>Both <code>linux</code> (syslog) and <code>samba</code> (samba:json) events from host dc01. With this, all four indexes are receiving data.</span></aside>
+            </div>
+            <figure>
+              <a href="assets/soc/17-linux-samba-data.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/soc/17-linux-samba-data.jpg" alt="Splunk search showing syslog and samba JSON events from dc01" loading="lazy"></a>
+              <figcaption><span>Evidence 08</span> All four log sources online.</figcaption>
+            </figure>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section defense-section">
+      <div class="shell">
+        <div class="section-heading">
+          <div><p class="section-number">LESSONS LEARNED</p><h2>What the build taught me.</h2></div>
+          <p>Most of the work was troubleshooting, which is most of the job.</p>
+        </div>
+        <div class="defense-grid">
+          <article><span>01</span><h3>Check platform support first</h3><p>Splunk has no ARM build. Running it in Docker under emulation worked, but confirming support up front saves hours.</p></article>
+          <article><span>02</span><h3>Time is evidence</h3><p>A wrong time zone made real events invisible. Clock sync matters for Kerberos and for every timeline an analyst builds.</p></article>
+          <article><span>03</span><h3>Collectors need least privilege, not zero</h3><p>Two sources were silent until the forwarder was granted read access, the minimum it needed and nothing more.</p></article>
+          <article><span>04</span><h3>Verify every hop</h3><p>Network adapter, port 9997, index, sourcetype: testing each link in the pipeline found faults that a single end-to-end check would hide.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="shell">
+        <div class="section-heading">
+          <div><p class="section-number">COMING IN PART 2</p><h2>Attack, detect, remediate.</h2></div>
+          <p>Each scenario will be written up with findings, Splunk searches, results, and remediation, in the lab repository.</p>
+        </div>
+        <div class="defense-grid">
+          <article><span>PLANNED</span><h3>Password attacks</h3><p>Brute force and password spraying against the lockout policy, detected from Windows and Samba authentication logs.</p></article>
+          <article><span>PLANNED</span><h3>Suspicious execution</h3><p>Unusual PowerShell and process chains on the endpoint, investigated with Sysmon.</p></article>
+          <article><span>PLANNED</span><h3>Privilege changes</h3><p>Unexpected additions to privileged Active Directory groups.</p></article>
+          <article><span>PLANNED</span><h3>Dashboards &amp; alerts</h3><p>Turning the searches into dashboards and alerts, plus a short Microsoft Sentinel module in Azure.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="ethics-note">
+      <div class="shell ethics-inner">
+        <strong>Scope &amp; ethics</strong>
+        <p>Everything shown here runs on an isolated virtual network that I own. Lab accounts and addresses exist only in that lab, and passwords and personal usernames have been left out of all published material.</p>
+      </div>
+    </section>
+
+    <section class="contact-section">
+      <div class="shell contact-inner">
+        <div><p class="section-number">NEXT STEP</p><h2>Read the full build notes.</h2><p>Step-by-step setup, every issue and fix, and the screenshots in full size.</p></div>
+        <div class="contact-actions"><a class="button button-light" href="https://github.com/ms16001/soc-home-lab" target="_blank" rel="noopener noreferrer">Lab repo ↗</a><a class="button button-outline-light" href="index.html">Back to portfolio ←</a></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="shell footer-inner"><span>© <span id="year">2026</span> Musa Scott</span><span>Isolated lab. Original evidence.</span><a href="#main">Back to top ↑</a></div></footer>
+  <script src="script.js"></script>
+</body>
+</html>
