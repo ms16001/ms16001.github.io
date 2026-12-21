@@ -30,9 +30,9 @@
 
   <main id="main">
     <section class="case-hero shell">
-      <p class="eyebrow"><span></span> Featured case study · Network security</p>
-      <h1>Breaking TCP trust<br><em>to understand the defense.</em></h1>
-      <p class="case-lede">A six-step investigation of SYN flooding, forged TCP resets, session hijacking, and reverse-shell behavior in an authorized, isolated SEED Labs environment.</p>
+      <p class="eyebrow"><span></span> Case study · Network security</p>
+      <h1>TCP protocol attacks<br><em>and defensive analysis.</em></h1>
+      <p class="case-lede">Execution and analysis of SYN flooding, TCP reset injection, session hijacking, and reverse-shell delivery against an unencrypted Telnet service in an authorized SEED Labs environment, with detection opportunities and mitigations for each technique.</p>
       <div class="case-meta">
         <div><span>Environment</span><strong>Ubuntu · Docker · SEED Labs</strong></div>
         <div><span>Tooling</span><strong>Scapy · Wireshark · C · Netcat</strong></div>
@@ -44,11 +44,11 @@
       <div class="shell summary-grid">
         <div>
           <p class="section-number">EXECUTIVE SUMMARY</p>
-          <h2>What I set out to prove.</h2>
+          <h2>Objective.</h2>
         </div>
         <div class="prose">
-          <p>TCP maintains connection state using flags, sequence numbers, and acknowledgments. In this lab, I tested what happens when an attacker can observe or predict that state and inject forged traffic into an unencrypted Telnet session.</p>
-          <p>The work demonstrates both sides of the problem: how protocol abuse appears in packet captures, and how controls such as SYN cookies, encrypted transport, segmentation, and monitoring reduce exposure.</p>
+          <p>TCP tracks connection state through flags, sequence numbers, and acknowledgment numbers. This lab examines what an attacker can achieve after observing or predicting that state on an unencrypted Telnet session.</p>
+          <p>Each stage records how the attack appears in packet captures and which controls, including SYN cookies, encrypted transport, network segmentation, and monitoring, reduce exposure.</p>
         </div>
       </div>
     </section>
@@ -56,8 +56,8 @@
     <section class="lab-map section">
       <div class="shell">
         <div class="section-heading">
-          <div><p class="section-number">LAB TOPOLOGY</p><h2>Small environment. Observable traffic.</h2></div>
-          <p>Private addresses shown are limited to the isolated lab network.</p>
+          <div><p class="section-number">LAB TOPOLOGY</p><h2>Lab environment.</h2></div>
+          <p>Three containers on an isolated network. Addresses shown exist only in the lab.</p>
         </div>
         <div class="topology" role="img" aria-label="Attacker at 10.9.0.1 observes a Telnet client at 10.9.0.6 communicating with a victim server at 10.9.0.5">
           <div class="node"><span>ATTACKER</span><strong>10.9.0.1</strong><small>Packet crafting &amp; listener</small></div>
@@ -72,16 +72,16 @@
     <section class="evidence-section" id="evidence">
       <div class="shell">
         <div class="section-heading light-heading evidence-heading">
-          <div><p class="section-number">EVIDENCE WALKTHROUGH</p><h2>Follow the investigation.</h2></div>
-          <p>Each original capture is paired with the evidence it shows and why it matters to a SOC.</p>
+          <div><p class="section-number">EVIDENCE WALKTHROUGH</p><h2>Attack walkthrough.</h2></div>
+          <p>Each capture is paired with what it demonstrates and its relevance to security operations.</p>
         </div>
 
         <div class="evidence-list">
           <article class="evidence-card">
             <div class="evidence-copy">
               <p class="evidence-step">01 / AVAILABILITY</p>
-              <h3>SYN flood exhausts half-open connections</h3>
-              <p>With SYN cookies disabled, I used a C-based flood generator to send spoofed SYN requests to the victim's Telnet service. Each request left a half-open connection in <code>SYN_RECV</code>, the connection backlog filled, and a legitimate client's connection attempt timed out.</p>
+              <h3>SYN flood exhausts the connection backlog</h3>
+              <p>With SYN cookies disabled, a C-based flood generator sent spoofed SYN requests to the victim's Telnet service. Each request left a half-open connection in <code>SYN_RECV</code>, the connection backlog filled, and a legitimate client's connection attempt timed out.</p>
               <aside class="recruiter-note"><strong>Evidence</strong><span>Multiple <code>SYN_RECV</code> entries on the victim, and a timed-out Telnet attempt from the legitimate client.</span><strong>Why it matters</strong><span>SYN floods are a common denial-of-service technique. In monitoring they show up as a spike in inbound SYN packets with very few completed handshakes.</span></aside>
             </div>
             <figure>
@@ -93,8 +93,8 @@
           <article class="evidence-card reverse">
             <div class="evidence-copy">
               <p class="evidence-step">02 / MITIGATION</p>
-              <h3>SYN cookies preserve legitimate access</h3>
-              <p>I repeated the same flood with SYN cookies enabled (<code>net.ipv4.tcp_syncookies=1</code>). The attack kept running, but the legitimate client connected normally, because the server no longer reserves memory for a connection until the handshake completes.</p>
+              <h3>SYN cookies restore availability</h3>
+              <p>The same flood was repeated with SYN cookies enabled (<code>net.ipv4.tcp_syncookies=1</code>). The attack continued, but the legitimate client connected normally, because the server no longer reserves memory for a connection until the handshake completes.</p>
               <aside class="recruiter-note"><strong>Evidence</strong><span>The kernel setting confirms SYN cookies are on, and the legitimate client reaches the victim's login prompt during the flood.</span><strong>Why it matters</strong><span>A single kernel setting neutralized the attack. Testing a control under real attack conditions is what separates a configured control from an effective one.</span></aside>
             </div>
             <figure>
@@ -106,8 +106,8 @@
           <article class="evidence-card">
             <div class="evidence-copy">
               <p class="evidence-step">03 / INTEGRITY</p>
-              <h3>A forged reset terminates the session</h3>
-              <p>I captured the live Telnet session in Wireshark to read its addresses, ports, and current sequence number, then used Scapy to craft a TCP packet with the RST flag set. Because the forged reset fell inside the receive window, the victim accepted it and closed the session.</p>
+              <h3>Manual TCP reset injection</h3>
+              <p>The live Telnet session was captured in Wireshark to obtain its addresses, ports, and current sequence number, and Scapy was used to craft a TCP packet with the RST flag set. Because the forged reset fell inside the receive window, the victim accepted it and closed the session.</p>
               <aside class="recruiter-note"><strong>Evidence</strong><span>RST frames highlighted in Wireshark, and &ldquo;Connection closed by foreign host&rdquo; on the client after the forged packet is sent.</span><strong>Why it matters</strong><span>Anyone who can observe unencrypted traffic can tear down connections. Unexpected resets on long-lived sessions are a signal worth alerting on.</span></aside>
             </div>
             <figure>
@@ -119,8 +119,8 @@
           <article class="evidence-card reverse">
             <div class="evidence-copy">
               <p class="evidence-step">04 / AUTOMATION</p>
-              <h3>Traffic monitoring automates reset injection</h3>
-              <p>I automated the attack with a Scapy sniffer that watches Telnet traffic and builds a matching reset from each observed packet. It terminated the connection in both directions with no manual input.</p>
+              <h3>Automated reset injection</h3>
+              <p>A Scapy sniffer automated the attack, watching Telnet traffic and building a matching reset from each observed packet. It terminated the connection in both directions with no manual input.</p>
               <aside class="recruiter-note"><strong>Evidence</strong><span>Repeated output from the running script, confirmed independently by the RST frames captured in Wireshark.</span><strong>Why it matters</strong><span>Automation turns a one-off trick into a reliable disruption tool, so defenders should expect forged resets in bursts rather than one at a time.</span></aside>
             </div>
             <figure>
@@ -132,8 +132,8 @@
           <article class="evidence-card">
             <div class="evidence-copy">
               <p class="evidence-step">05 / SESSION TRUST</p>
-              <h3>In-window data is accepted as legitimate</h3>
-              <p>Using the session's current sequence and acknowledgment numbers, I injected a command into the established Telnet stream. The server treated it as the user's own input, executed it, and sent the contents of the lab's sample secret file to my listener.</p>
+              <h3>Session hijacking via command injection</h3>
+              <p>Using the session's current sequence and acknowledgment numbers, a command was injected into the established Telnet stream. The server treated it as the user's own input, executed it, and sent the contents of the lab's sample secret file to the attacker's listener.</p>
               <aside class="recruiter-note"><strong>Evidence</strong><span>The sequence values from the script and Wireshark, and the listener receiving &ldquo;secret message!&rdquo;.</span><strong>Why it matters</strong><span>Session hijacking bypasses authentication entirely: the attacker inherits a session that is already logged in. Encrypted protocols such as SSH prevent it.</span></aside>
             </div>
             <figure>
@@ -145,8 +145,8 @@
           <article class="evidence-card reverse">
             <div class="evidence-copy">
               <p class="evidence-step">06 / IMPACT</p>
-              <h3>Injected data establishes a reverse shell</h3>
-              <p>I replaced the single command with a reverse-shell payload and caught the callback with Netcat. The resulting shell could browse the victim's files, showing how a hijacked administrative session becomes full remote access.</p>
+              <h3>Reverse shell through a hijacked session</h3>
+              <p>Replacing the single command with a reverse-shell payload produced a callback to a Netcat listener. The resulting shell could browse the victim's files, showing how a hijacked administrative session becomes full remote access.</p>
               <aside class="recruiter-note"><strong>Evidence</strong><span>The crafted payload, and the Netcat listener receiving the callback and listing <code>/home/seed</code>.</span><strong>Why it matters</strong><span>This is the real business impact: interactive access to a server. Outbound connections from a server to unusual ports are a key detection opportunity.</span></aside>
             </div>
             <figure>
@@ -161,14 +161,14 @@
     <section class="section defense-section">
       <div class="shell">
         <div class="section-heading">
-          <div><p class="section-number">DEFENSIVE TAKEAWAYS</p><h2>What changes in production.</h2></div>
-          <p>The value of the lab is the control logic it makes visible.</p>
+          <div><p class="section-number">DEFENSIVE RECOMMENDATIONS</p><h2>Recommendations for production.</h2></div>
+          <p>Controls that address each technique demonstrated in the lab.</p>
         </div>
         <div class="defense-grid">
-          <article><span>01</span><h3>Replace Telnet</h3><p>Use SSH so encryption and host authentication prevent passive state observation and plaintext command injection.</p></article>
-          <article><span>02</span><h3>Protect connection state</h3><p>Enable SYN cookies and apply rate limiting, sensible backlogs, and upstream DDoS controls.</p></article>
-          <article><span>03</span><h3>Detect anomalies</h3><p>Alert on SYN spikes, unexpected resets, retransmission bursts, and unusual long-lived administrative sessions.</p></article>
-          <article><span>04</span><h3>Limit reachability</h3><p>Segment management services and restrict them with firewalls, access lists, VPNs, and least privilege.</p></article>
+          <article><span>01</span><h3>Replace Telnet with SSH</h3><p>Use SSH so encryption and host authentication prevent passive state observation and plaintext command injection.</p></article>
+          <article><span>02</span><h3>Harden TCP connection handling</h3><p>Enable SYN cookies and apply rate limiting, sensible backlogs, and upstream DDoS controls.</p></article>
+          <article><span>03</span><h3>Monitor for protocol anomalies</h3><p>Alert on SYN spikes, unexpected resets, retransmission bursts, and unusual long-lived administrative sessions.</p></article>
+          <article><span>04</span><h3>Restrict management access</h3><p>Segment management services and restrict them with firewalls, access lists, VPNs, and least privilege.</p></article>
         </div>
       </div>
     </section>
@@ -182,7 +182,7 @@
 
     <section class="contact-section">
       <div class="shell contact-inner">
-        <div><p class="section-number">NEXT STEP</p><h2>See the rest of the portfolio.</h2></div>
+        <div><p class="section-number">NEXT STEP</p><h2>Explore the full portfolio.</h2></div>
         <div class="contact-actions"><a class="button button-light" href="index.html">Back to portfolio ←</a><a class="button button-outline-light" href="https://github.com/ms16001/security-operations-lab/tree/main/network-security-tcp" target="_blank" rel="noopener noreferrer">Lab repo ↗</a><a class="button button-outline-light" href="https://github.com/ms16001" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div>
       </div>
     </section>

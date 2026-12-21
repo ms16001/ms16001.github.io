@@ -26,12 +26,12 @@
       </a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
       <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
-        <a href="#about">About</a>
-        <a href="#field">Field work</a>
+        <a href="#about">Summary</a>
+        <a href="#field">Incidents</a>
         <a href="#work">Labs</a>
         <a href="#experience">Experience</a>
-        <a href="#credentials">Credentials</a>
-        <a class="nav-cta" href="#contact">Connect</a>
+        <a href="#credentials">Education</a>
+        <a class="nav-cta" href="#contact">Contact</a>
       </nav>
     </div>
   </header>
@@ -39,20 +39,20 @@
   <main id="main">
     <section class="hero shell" id="top">
       <div class="hero-copy">
-        <p class="eyebrow"><span></span> Security operations · Incident response · IT leadership</p>
-        <h1>Security work,<br><em>explained with evidence.</em></h1>
-        <p class="hero-lede">I'm Musa Scott, a cybersecurity analyst headed for the security operations center. I've run security for a healthcare provider, worked a real ransomware incident, and led soldiers through two combat deployments. Now I document my work so you can check it.</p>
+        <p class="eyebrow"><span></span> Security operations · Incident response · Identity &amp; access</p>
+        <h1>Security operations<br><em>and incident response.</em></h1>
+        <p class="hero-lede">Cybersecurity analyst with incident response experience in healthcare IT, five years of U.S. Army leadership, and an M.S. in Computer Science &amp; Engineering from NYU Tandon. Seeking a SOC analyst role. Every project on this site is documented with original evidence.</p>
         <div class="actions">
-          <a class="button button-primary" href="project-soc-lab.html">View SOC home lab <span aria-hidden="true">↗</span></a>
+          <a class="button button-primary" href="project-soc-lab.html">View SOC lab <span aria-hidden="true">↗</span></a>
           <a class="button button-secondary" href="https://www.linkedin.com/in/musa-scott/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>
         </div>
       </div>
 
       <aside class="hero-panel" aria-label="Professional focus">
         <div class="panel-grid" aria-hidden="true"></div>
-        <p class="panel-kicker">CURRENT FOCUS</p>
-        <h2>From the help desk<br>to incident response.</h2>
-        <p>I read the logs, find the cause, fix it, and explain it to the people who have to make the call.</p>
+        <p class="panel-kicker">AT A GLANCE</p>
+        <h2>Detection, investigation,<br>and response.</h2>
+        <p>Log analysis, root-cause investigation, containment, and clear reporting to the people who make decisions.</p>
         <div class="hero-facts">
           <div><span>Education</span><strong>NYU Tandon M.S.</strong></div>
           <div><span>Certification</span><strong>CompTIA Security+</strong></div>
@@ -65,7 +65,7 @@
       <div class="shell signal-inner">
         <span>Log analysis</span><i aria-hidden="true"></i>
         <span>Incident response</span><i aria-hidden="true"></i>
-        <span>Identity &amp; access</span><i aria-hidden="true"></i>
+        <span>Identity &amp; access management</span><i aria-hidden="true"></i>
         <span>Network defense</span>
       </div>
     </section>
@@ -73,14 +73,14 @@
     <section class="section" id="about">
       <div class="shell split-layout">
         <div class="section-title">
-          <p class="section-number">01 / ABOUT</p>
-          <h2>Technical depth.<br><span>Operational judgment.</span></h2>
+          <p class="section-number">01 / PROFESSIONAL SUMMARY</p>
+          <h2>Professional<br><span>summary.</span></h2>
         </div>
         <div class="prose">
-          <p>I'm a cybersecurity analyst with four years of hands-on IT and security experience in healthcare and five years of leadership in the U.S. Army. My focus is security operations: monitoring, investigation, and incident response.</p>
-          <p>At Mosaic Mental Health, I advanced from the help desk to Associate Director of Information Systems, responsible for IT and security across about 100 devices and more than 100 users. I investigated a privileged account that had been locking out daily for two months, led the response to a ransomware attack on a file server, and rolled out MFA and role-based, least-privilege access.</p>
-          <p>Before that, I served as an Army logistics operations specialist, leading a team that supported about 1,000 soldiers across two combat deployments, where reliable systems and clear communication were mission-critical.</p>
-          <p>I hold an M.S. in Computer Science &amp; Engineering with a cybersecurity concentration from NYU Tandon and the CompTIA Security+ certification, and I'm preparing for CySA+. I build and document hands-on labs, like the ones on this site, to keep my skills sharp.</p>
+          <p>Cybersecurity analyst and U.S. Army veteran with four years of IT and security experience in healthcare, focused on threat detection and incident response. M.S. in Computer Science &amp; Engineering (cybersecurity concentration) from NYU Tandon, CompTIA Security+ certified, and preparing for CySA+.</p>
+          <p>Advanced from the help desk to Associate Director of Information Systems at Mosaic Mental Health, with responsibility for IT and security across approximately 100 devices and more than 100 users. Led the response to a ransomware attack on a file server, resolved a two-month series of privileged-account lockouts traced to an unfamiliar service, and enforced MFA and role-based, least-privilege access for every user.</p>
+          <p>Previously served five years as a U.S. Army logistics operations specialist, leading a seven-person team that supported approximately 1,000 soldiers across two combat deployments.</p>
+          <p>Brings to a security team the discipline and accountability of military service, firsthand experience investigating and containing real incidents, and the ability to turn technical findings into clear recommendations for leadership. Continues to sharpen detection skills through documented hands-on labs, including an enterprise SOC lab built with Splunk, Active Directory, and Sysmon, and is seeking a Security Operations Center analyst role in the New York area.</p>
         </div>
       </div>
     </section>
@@ -89,16 +89,16 @@
       <div class="shell">
         <div class="section-heading">
           <div>
-            <p class="section-number">02 / FROM THE FIELD</p>
-            <h2>Real incidents, real fixes.</h2>
+            <p class="section-number">02 / INCIDENT HIGHLIGHTS</p>
+            <h2>Selected incidents and outcomes.</h2>
           </div>
-          <p>Work done on a live healthcare network of about 100 devices and more than 100 users.</p>
+          <p>Production work on a healthcare network of approximately 100 devices and more than 100 users.</p>
         </div>
         <div class="defense-grid">
-          <article><span>INVESTIGATION</span><h3>Two months of lockouts, ended</h3><p>A privileged account locked out every day. I read Windows authentication logs and Process Monitor data, found an admin workstation running an unfamiliar service on a nonstandard port, traced it to an external IP, and blocked it at the firewall.</p></article>
-          <article><span>INCIDENT RESPONSE</span><h3>Ransomware on a file server</h3><p>I preserved the server for forensic examination, escalated to an outside investigation team, and briefed leadership. The entry point was a phishing email with a PDF attachment sent to a user with admin rights.</p></article>
-          <article><span>IDENTITY &amp; ACCESS</span><h3>MFA and least privilege</h3><p>I turned on MFA for every user through Intune and Group Policy, then rebuilt Active Directory groups around department roles so people had only the access their jobs needed.</p></article>
-          <article><span>HARDENING &amp; AUTOMATION</span><h3>Fewer open doors, faster setup</h3><p>I scanned 85+ devices with Nmap and closed the ports and services nobody needed. A Python script I wrote cut account setup from 30 minutes to 5.</p></article>
+          <article><span>INVESTIGATION</span><h3>Recurring privileged-account lockouts</h3><p>A privileged account locked out daily for two months. Correlated Windows authentication logs with Process Monitor data, identified an unfamiliar service on an administrator workstation communicating over a nonstandard port with an external IP address, and blocked that traffic at the firewall.</p></article>
+          <article><span>INCIDENT RESPONSE</span><h3>Ransomware response on a file server</h3><p>Preserved the affected server for forensic examination, escalated to an external investigation team, and briefed leadership. The investigation traced initial access to a phishing email with a PDF attachment sent to a user with administrative rights.</p></article>
+          <article><span>IDENTITY &amp; ACCESS</span><h3>MFA and least-privilege rollout</h3><p>Enforced multi-factor authentication for all users through Intune and Group Policy, and restructured Active Directory groups around departmental roles so each user held only the access the job required.</p></article>
+          <article><span>HARDENING &amp; AUTOMATION</span><h3>Attack-surface reduction and automation</h3><p>Scanned more than 85 devices with Nmap and disabled unneeded ports and services. Wrote a Python script that reduced account provisioning time from 30 minutes to 5.</p></article>
         </div>
       </div>
     </section>
@@ -108,9 +108,9 @@
         <div class="section-heading light-heading">
           <div>
             <p class="section-number">03 / LABS</p>
-            <h2>Hands-on labs, documented with evidence.</h2>
+            <h2>Hands-on security labs.</h2>
           </div>
-          <p>Authorized work in isolated environments I built or was given for study.</p>
+          <p>Performed in isolated, authorized environments and documented with original evidence.</p>
         </div>
 
         <article class="featured-project">
@@ -119,9 +119,9 @@
             <span class="project-label">ORIGINAL LAB EVIDENCE</span>
           </a>
           <div class="project-copy">
-            <p class="project-type">SECURITY OPERATIONS CASE STUDY · 02</p>
-            <h3>SOC Home Lab: Splunk, AD &amp; Sysmon</h3>
-            <p>I built a small enterprise network on one laptop: an Active Directory domain controller, a domain-joined Windows 11 workstation with Sysmon, and a Splunk SIEM collecting four log sources. Part 1 documents the build and the problems I solved; attack-and-detect scenarios come next.</p>
+            <p class="project-type">SECURITY OPERATIONS · CASE STUDY 02</p>
+            <h3>Enterprise SOC Lab: Splunk, Active Directory &amp; Sysmon</h3>
+            <p>Designed and deployed a virtual enterprise environment: an Active Directory domain controller, a domain-joined Windows 11 endpoint instrumented with Sysmon, and a Splunk SIEM ingesting four log sources. Part 1 documents the architecture, deployment, and troubleshooting. Part 2 will cover attack simulation and detection.</p>
             <ul class="project-proof">
               <li><strong>08</strong><span>Annotated evidence captures</span></li>
               <li><strong>04</strong><span>Log sources in Splunk</span></li>
@@ -130,7 +130,7 @@
             <div class="tags" aria-label="Tools used">
               <span>Splunk</span><span>Sysmon</span><span>Active Directory</span><span>Samba</span><span>Windows 11</span><span>Docker</span><span>VMware</span>
             </div>
-            <a class="text-link" href="project-soc-lab.html">Follow the build <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="project-soc-lab.html">Read the case study <span aria-hidden="true">↗</span></a>
           </div>
         </article>
 
@@ -140,9 +140,9 @@
             <span class="project-label">ORIGINAL LAB EVIDENCE</span>
           </a>
           <div class="project-copy">
-            <p class="project-type">NETWORK SECURITY CASE STUDY · 01</p>
-            <h3>TCP Attacks &amp; Defensive Analysis</h3>
-            <p>In a hands-on learning lab, I tested how trust in TCP sequence state can be abused through SYN flooding, forged resets, session injection, and reverse-shell payload delivery—then connected each observation to practical mitigations.</p>
+            <p class="project-type">NETWORK SECURITY · CASE STUDY 01</p>
+            <h3>TCP Protocol Attacks &amp; Defensive Analysis</h3>
+            <p>Executed and analyzed SYN flooding, TCP reset injection, session hijacking, and reverse-shell delivery in a SEED Labs environment, then mapped each technique to detection opportunities and mitigations.</p>
             <ul class="project-proof">
               <li><strong>06</strong><span>Annotated evidence captures</span></li>
               <li><strong>04</strong><span>Attack techniques examined</span></li>
@@ -151,7 +151,7 @@
             <div class="tags" aria-label="Tools used">
               <span>Python</span><span>Scapy</span><span>Wireshark</span><span>C</span><span>Docker</span><span>Linux</span>
             </div>
-            <a class="text-link" href="project-tcp.html">Follow the investigation <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="project-tcp.html">Read the case study <span aria-hidden="true">↗</span></a>
           </div>
         </article>
       </div>
@@ -162,25 +162,25 @@
         <div class="section-heading">
           <div>
             <p class="section-number">04 / EXPERIENCE</p>
-            <h2>Where the experience comes from.</h2>
+            <h2>Professional experience.</h2>
           </div>
-          <p>Four years in healthcare IT and security, and five years leading soldiers.</p>
+          <p>Four years in healthcare IT and security; five years in U.S. Army logistics leadership.</p>
         </div>
         <div class="experience-list">
           <article>
             <span class="experience-index">01</span>
             <div><p class="role-label">IT LEADERSHIP · MOSAIC MENTAL HEALTH · 2021–2023</p><h3>Associate Director of Information Systems</h3></div>
-            <p>Ran security and operations across workstations, laptops, servers, a Cisco ASA firewall, and a Barracuda WAF. Restored the site-to-site VPN for about 100 remote employees, led a copper-to-fiber migration that avoided about $100K in proposed costs, and moved the billing system to an Oracle-hosted environment.</p>
+            <p>Directed IT operations and security for workstations, laptops, servers, a Cisco ASA firewall, and a Barracuda WAF. Restored the site-to-site VPN for approximately 100 remote employees, led a copper-to-fiber migration that avoided about $100K in proposed costs, and migrated the billing system to an Oracle-hosted environment.</p>
           </article>
           <article>
             <span class="experience-index">02</span>
             <div><p class="role-label">TECHNICAL OPERATIONS · MOSAIC MENTAL HEALTH · 2019–2021</p><h3>IT Support Specialist</h3></div>
-            <p>Handled level 1 and 2 support for more than 100 users, patched and configured Windows servers and workstations, and moved the ticketing system to the cloud.</p>
+            <p>Provided Tier 1 and Tier 2 support for more than 100 users, patched and configured Windows servers and workstations, and migrated the ticketing system to the cloud.</p>
           </article>
           <article>
             <span class="experience-index">03</span>
             <div><p class="role-label">MILITARY LEADERSHIP · FORT RILEY, KS · 2012–2017</p><h3>U.S. Army, Logistics Operations Specialist (92A)</h3></div>
-            <p>Led a team of 7 supporting about 1,000 soldiers across six units. Managed a $30M budget and about $10M in spare parts, kept satellite supply links and unit databases running overseas, and helped reach a 98% combat-readiness rating across two deployments. Two Army Achievement Medals.</p>
+            <p>Led a seven-person team supporting approximately 1,000 soldiers across six units. Managed a $30M budget and about $10M in spare parts, maintained satellite supply links and unit databases overseas, and contributed to a 98% combat-readiness rating across two deployments. Awarded two Army Achievement Medals.</p>
           </article>
         </div>
       </div>
@@ -189,8 +189,8 @@
     <section class="section section-tint" id="credentials">
       <div class="shell credentials-layout">
         <div class="section-title">
-          <p class="section-number">05 / CREDENTIALS</p>
-          <h2>Built through study<br><span>and application.</span></h2>
+          <p class="section-number">05 / EDUCATION &amp; CERTIFICATIONS</p>
+          <h2>Education &amp;<br><span>certifications.</span></h2>
         </div>
         <div class="credentials-list">
           <article><span>Graduate education</span><h3>NYU Tandon School of Engineering</h3><p>M.S., Computer Science &amp; Engineering · Cybersecurity concentration · May 2026</p></article>
@@ -205,12 +205,12 @@
     <section class="contact-section" id="contact">
       <div class="shell contact-inner">
         <div>
-          <p class="section-number">06 / CONNECT</p>
-          <h2>Let's talk security.</h2>
-          <p>I'm looking for SOC and security analyst roles in the New York area. Let's connect.</p>
+          <p class="section-number">06 / CONTACT</p>
+          <h2>Get in touch.</h2>
+          <p>Open to SOC and security analyst roles in the New York area.</p>
         </div>
         <div class="contact-actions">
-          <a class="button button-light" href="mailto:mscot25@gmail.com">Email me</a>
+          <a class="button button-light" href="mailto:mscot25@gmail.com">Email</a>
           <a class="button button-outline-light" href="https://www.linkedin.com/in/musa-scott/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
           <a class="button button-outline-light" href="https://github.com/ms16001" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
         </div>
@@ -221,7 +221,7 @@
   <footer class="site-footer">
     <div class="shell footer-inner">
       <span>© <span id="year">2026</span> Musa Scott</span>
-      <span>Designed for clarity. Hosted on GitHub Pages.</span>
+      <span>Hosted on GitHub Pages.</span>
       <a href="#top">Back to top ↑</a>
     </div>
   </footer>
