@@ -73,7 +73,7 @@
       <div class="shell">
         <div class="section-heading light-heading evidence-heading">
           <div><p class="section-number">EVIDENCE WALKTHROUGH</p><h2>Follow the investigation.</h2></div>
-          <p>Each original capture is paired with what to look for in it.</p>
+          <p>Each original capture is paired with the evidence it shows and why it matters to a SOC.</p>
         </div>
 
         <div class="evidence-list">
@@ -81,8 +81,8 @@
             <div class="evidence-copy">
               <p class="evidence-step">01 / AVAILABILITY</p>
               <h3>SYN flood exhausts half-open connections</h3>
-              <p>A C-based flood generator sends spoofed SYN requests to the victim's Telnet service while SYN cookies are disabled. The victim accumulates connections in <code>SYN_RECV</code>, and a legitimate connection attempt times out.</p>
-              <aside class="recruiter-note"><strong>What to look for</strong><span>Look at the upper-right terminal for multiple <code>SYN_RECV</code> entries and the center-right terminal for the timed-out Telnet connection.</span></aside>
+              <p>With SYN cookies disabled, I used a C-based flood generator to send spoofed SYN requests to the victim's Telnet service. Each request left a half-open connection in <code>SYN_RECV</code>, the connection backlog filled, and a legitimate client's connection attempt timed out.</p>
+              <aside class="recruiter-note"><strong>Evidence</strong><span>Multiple <code>SYN_RECV</code> entries on the victim, and a timed-out Telnet attempt from the legitimate client.</span><strong>Why it matters</strong><span>SYN floods are a common denial-of-service technique. In monitoring they show up as a spike in inbound SYN packets with very few completed handshakes.</span></aside>
             </div>
             <figure>
               <a href="assets/01-syn-flood.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/01-syn-flood.jpg" alt="SYN flood lab showing half-open SYN_RECV connections and a timed-out Telnet attempt" loading="lazy"></a>
@@ -94,8 +94,8 @@
             <div class="evidence-copy">
               <p class="evidence-step">02 / MITIGATION</p>
               <h3>SYN cookies preserve legitimate access</h3>
-              <p>I repeated the flood with <code>net.ipv4.tcp_syncookies=1</code>. The attacker process remains active, but the legitimate client establishes a Telnet session—showing how the mitigation avoids allocating state for every unverified request.</p>
-              <aside class="recruiter-note"><strong>What to look for</strong><span>The top-right terminal confirms SYN cookies are enabled; the lower-right terminal shows the legitimate client reaching the victim login prompt.</span></aside>
+              <p>I repeated the same flood with SYN cookies enabled (<code>net.ipv4.tcp_syncookies=1</code>). The attack kept running, but the legitimate client connected normally, because the server no longer reserves memory for a connection until the handshake completes.</p>
+              <aside class="recruiter-note"><strong>Evidence</strong><span>The kernel setting confirms SYN cookies are on, and the legitimate client reaches the victim's login prompt during the flood.</span><strong>Why it matters</strong><span>A single kernel setting neutralized the attack. Testing a control under real attack conditions is what separates a configured control from an effective one.</span></aside>
             </div>
             <figure>
               <a href="assets/02-syn-cookies.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/02-syn-cookies.jpg" alt="SYN cookie comparison showing the mitigation enabled and a legitimate Telnet connection succeeding during the flood" loading="lazy"></a>
@@ -107,8 +107,8 @@
             <div class="evidence-copy">
               <p class="evidence-step">03 / INTEGRITY</p>
               <h3>A forged reset terminates the session</h3>
-              <p>After reading the live connection's addresses, ports, and sequence state in Wireshark, I built a Scapy packet with the RST flag set. The forged in-window reset is accepted and the Telnet session closes.</p>
-              <aside class="recruiter-note"><strong>What to look for</strong><span>Wireshark highlights the red RST frames. The lower-left terminal records “Connection closed by foreign host” after the crafted packet is sent.</span></aside>
+              <p>I captured the live Telnet session in Wireshark to read its addresses, ports, and current sequence number, then used Scapy to craft a TCP packet with the RST flag set. Because the forged reset fell inside the receive window, the victim accepted it and closed the session.</p>
+              <aside class="recruiter-note"><strong>Evidence</strong><span>RST frames highlighted in Wireshark, and &ldquo;Connection closed by foreign host&rdquo; on the client after the forged packet is sent.</span><strong>Why it matters</strong><span>Anyone who can observe unencrypted traffic can tear down connections. Unexpected resets on long-lived sessions are a signal worth alerting on.</span></aside>
             </div>
             <figure>
               <a href="assets/03-manual-rst.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/03-manual-rst.jpg" alt="Manual TCP reset experiment with a crafted Scapy RST packet, Wireshark evidence, and a closed Telnet session" loading="lazy"></a>
@@ -120,8 +120,8 @@
             <div class="evidence-copy">
               <p class="evidence-step">04 / AUTOMATION</p>
               <h3>Traffic monitoring automates reset injection</h3>
-              <p>I extended the reset test into a Scapy sniffer that watches Telnet traffic and builds a corresponding reset from observed packet fields. Repeated terminal messages and Wireshark RST frames show the automated logic firing for both directions.</p>
-              <aside class="recruiter-note"><strong>What to look for</strong><span>The upper-left terminal is the live script output; the red packet rows on the right independently confirm the injected RST traffic.</span></aside>
+              <p>I automated the attack with a Scapy sniffer that watches Telnet traffic and builds a matching reset from each observed packet. It terminated the connection in both directions with no manual input.</p>
+              <aside class="recruiter-note"><strong>Evidence</strong><span>Repeated output from the running script, confirmed independently by the RST frames captured in Wireshark.</span><strong>Why it matters</strong><span>Automation turns a one-off trick into a reliable disruption tool, so defenders should expect forged resets in bursts rather than one at a time.</span></aside>
             </div>
             <figure>
               <a href="assets/04-automated-rst.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/04-automated-rst.jpg" alt="Automated Scapy reset script monitoring Telnet traffic with repeated RST packets visible in Wireshark" loading="lazy"></a>
@@ -133,8 +133,8 @@
             <div class="evidence-copy">
               <p class="evidence-step">05 / SESSION TRUST</p>
               <h3>In-window data is accepted as legitimate</h3>
-              <p>Using the active session's sequence and acknowledgment values, I injected a command into the Telnet stream. The victim executed the payload, and the listener received the contents of the lab's sample secret file.</p>
-              <aside class="recruiter-note"><strong>What to look for</strong><span>The script and Wireshark values appear across the top. The lower-right listener receiving “secret message!” is the outcome to verify.</span></aside>
+              <p>Using the session's current sequence and acknowledgment numbers, I injected a command into the established Telnet stream. The server treated it as the user's own input, executed it, and sent the contents of the lab's sample secret file to my listener.</p>
+              <aside class="recruiter-note"><strong>Evidence</strong><span>The sequence values from the script and Wireshark, and the listener receiving &ldquo;secret message!&rdquo;.</span><strong>Why it matters</strong><span>Session hijacking bypasses authentication entirely: the attacker inherits a session that is already logged in. Encrypted protocols such as SSH prevent it.</span></aside>
             </div>
             <figure>
               <a href="assets/05-session-hijacking.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/05-session-hijacking.jpg" alt="Controlled session-hijacking lab showing packet fields, injected command, and sample secret text received by a listener" loading="lazy"></a>
@@ -146,8 +146,8 @@
             <div class="evidence-copy">
               <p class="evidence-step">06 / IMPACT</p>
               <h3>Injected data establishes a reverse shell</h3>
-              <p>I replaced the single command with a reverse-shell payload and used Netcat as the listener. The callback reaches the attacker, and the shell can enumerate the victim's lab directory—demonstrating the impact of session injection on an unencrypted administrative protocol.</p>
-              <aside class="recruiter-note"><strong>What to look for</strong><span>The upper-left terminal shows the crafted payload. The lower-left listener receives the callback and prints <code>/home/seed</code> plus the lab directory listing.</span></aside>
+              <p>I replaced the single command with a reverse-shell payload and caught the callback with Netcat. The resulting shell could browse the victim's files, showing how a hijacked administrative session becomes full remote access.</p>
+              <aside class="recruiter-note"><strong>Evidence</strong><span>The crafted payload, and the Netcat listener receiving the callback and listing <code>/home/seed</code>.</span><strong>Why it matters</strong><span>This is the real business impact: interactive access to a server. Outbound connections from a server to unusual ports are a key detection opportunity.</span></aside>
             </div>
             <figure>
               <a href="assets/06-reverse-shell.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/06-reverse-shell.jpg" alt="Controlled reverse-shell experiment with injected payload, packet capture, Netcat callback, and victim directory listing" loading="lazy"></a>
