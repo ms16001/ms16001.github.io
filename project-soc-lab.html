@@ -73,7 +73,7 @@
       <div class="shell">
         <div class="section-heading light-heading evidence-heading">
           <div><p class="section-number">EVIDENCE WALKTHROUGH</p><h2>Follow the build.</h2></div>
-          <p>Each original capture is paired with what to look for in it. Personal usernames have been redacted.</p>
+          <p>Each original capture is paired with the evidence it shows and why it matters to a SOC. Personal usernames have been redacted.</p>
         </div>
 
         <div class="evidence-list">
@@ -82,7 +82,7 @@
               <p class="evidence-step">01 / SIEM</p>
               <h3>Splunk with an index per log source</h3>
               <p>Splunk Enterprise runs as an x86 container on the Mac through Rosetta emulation, listening for forwarders on port 9997. I created separate indexes for Windows event logs, Sysmon, Linux, and Samba so searches, retention, and access can be scoped per source, as they would be in an enterprise.</p>
-              <aside class="recruiter-note"><strong>What to look for</strong><span>The four custom indexes, <code>linux</code>, <code>samba</code>, <code>sysmon</code>, and <code>wineventlog</code>, all Active and still empty before any forwarder was connected.</span></aside>
+              <aside class="recruiter-note"><strong>Evidence</strong><span>Four custom indexes, <code>linux</code>, <code>samba</code>, <code>sysmon</code>, and <code>wineventlog</code>, created and active, still empty before any forwarder was connected.</span><strong>Why it matters</strong><span>Separating data by source keeps searches fast and lets each source have its own retention and access rules, the same design used in production Splunk deployments.</span></aside>
             </div>
             <figure>
               <a href="assets/soc/03-indexes.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/soc/03-indexes.jpg" alt="Splunk Indexes page listing the linux, samba, sysmon, and wineventlog indexes as Active" loading="lazy"></a>
@@ -94,8 +94,8 @@
             <div class="evidence-copy">
               <p class="evidence-step">02 / IDENTITY</p>
               <h3>An Active Directory domain on Linux</h3>
-              <p>Windows Server would not fit the hardware, so I provisioned the domain <code>soclab.internal</code> with Samba on Ubuntu Server. Provisioning failed twice on missing packages; I traced each error to the Samba packaging on this Ubuntu release and fixed it.</p>
-              <aside class="recruiter-note"><strong>What to look for</strong><span>The service is <em>active (running)</em> and "ready to serve connections", with the Kerberos (kdc), LDAP, DNS, and RPC tasks that make it a domain controller.</span></aside>
+              <p>Windows Server would not fit in the lab's 16 GB of memory, so I built the Active Directory domain <code>soclab.internal</code> with Samba on Ubuntu Server. Provisioning failed twice on missing packages; I traced each error to how this Ubuntu release splits Samba into separate packages, installed them, and provisioned the domain again.</p>
+              <aside class="recruiter-note"><strong>Evidence</strong><span>The service is <em>active (running)</em> and ready to serve connections, with the Kerberos (kdc), LDAP, DNS, and RPC services a domain controller provides.</span><strong>Why it matters</strong><span>Most enterprise attacks target identity. A working domain controller produces the authentication logs the attack scenarios will be detected from.</span></aside>
             </div>
             <figure>
               <a href="assets/soc/04-samba-ad-dc-running.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/soc/04-samba-ad-dc-running.jpg" alt="systemctl status output showing samba-ad-dc active and running with kdc, ldap, and dns tasks" loading="lazy"></a>
@@ -108,7 +108,7 @@
               <p class="evidence-step">03 / POLICY</p>
               <h3>Users, groups, and a lockout policy to test</h3>
               <p>I created organizational units, standard users, an IT admin in Domain Admins, and a service account, then set the lockout policy to 5 failed attempts. That policy is what brute-force and password-spraying scenarios will trip in Part 2.</p>
-              <aside class="recruiter-note"><strong>What to look for</strong><span>The user list, password complexity on, and <code>Account lockout threshold (attempts): 5</code> with a 15-minute duration and reset window.</span></aside>
+              <aside class="recruiter-note"><strong>Evidence</strong><span>Domain users listed, password complexity on, and an account lockout threshold of 5 attempts with a 15-minute lockout and reset window.</span><strong>Why it matters</strong><span>Lockouts are one of the clearest signs of password guessing. The policy gives the brute-force and password-spraying scenarios a measurable trigger.</span></aside>
             </div>
             <figure>
               <a href="assets/soc/07-users-lockout-policy.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/soc/07-users-lockout-policy.jpg" alt="Terminal listing domain users and the domain password and lockout policy" loading="lazy"></a>
@@ -121,7 +121,7 @@
               <p class="evidence-step">04 / ENDPOINT</p>
               <h3>A Windows 11 workstation joins the domain</h3>
               <p>WIN11-01 runs Windows 11 on ARM. The first domain join failed because the VM's network adapter had not saved to the lab network; after fixing it, the machine joined and a domain user signed in.</p>
-              <aside class="recruiter-note"><strong>What to look for</strong><span><code>whoami</code> returns <code>soclab\jdoe</code>, and <code>nltest</code> finds DC01 with the PDC, KDC, LDAP, and DNS flags.</span></aside>
+              <aside class="recruiter-note"><strong>Evidence</strong><span><code>whoami</code> returns <code>soclab\jdoe</code>, and <code>nltest</code> locates DC01 as the domain's PDC, KDC, LDAP, and DNS server.</span><strong>Why it matters</strong><span>Because the workstation is domain-joined, its logons, failures, and Kerberos activity are recorded centrally on the domain controller, as in a corporate network.</span></aside>
             </div>
             <figure>
               <a href="assets/soc/10-win11-domain-login.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/soc/10-win11-domain-login.jpg" alt="PowerShell on WIN11-01 showing a domain user login and nltest locating the domain controller" loading="lazy"></a>
@@ -134,7 +134,7 @@
               <p class="evidence-step">05 / TELEMETRY</p>
               <h3>Sysmon adds endpoint visibility</h3>
               <p>Native Windows logs miss most process and network detail, so I installed Sysmon (the ARM64 build) with the community SwiftOnSecurity configuration. It records process creation, network connections, and file and registry changes.</p>
-              <aside class="recruiter-note"><strong>What to look for</strong><span>The configuration validated, the SysmonDrv driver loaded, and the <code>sysmon64a</code> service started successfully.</span></aside>
+              <aside class="recruiter-note"><strong>Evidence</strong><span>The configuration validated, the SysmonDrv driver loaded, and the <code>sysmon64a</code> service started.</span><strong>Why it matters</strong><span>Sysmon is the standard free source of endpoint detail for threat hunting. Process-creation events with full command lines are how most malicious activity on Windows is spotted.</span></aside>
             </div>
             <figure>
               <a href="assets/soc/12-sysmon-installed.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/soc/12-sysmon-installed.jpg" alt="Sysmon installation output showing the driver and service started" loading="lazy"></a>
@@ -146,8 +146,8 @@
             <div class="evidence-copy">
               <p class="evidence-step">06 / INGESTION</p>
               <h3>First Windows events reach the SIEM</h3>
-              <p>A Splunk Universal Forwarder on WIN11-01 sends the Security, System, and Application logs to the <code>wineventlog</code> index. Sysmon was not arriving yet: the forwarder's service account could not read the Sysmon channel, so I moved it to LocalSystem.</p>
-              <aside class="recruiter-note"><strong>What to look for</strong><span>Three sourcetypes (Application, Security, System) from host WIN11-01 in a <code>stats count by index, sourcetype, host</code> search. The full-size capture in the lab repo shows the counts.</span></aside>
+              <p>A Splunk Universal Forwarder on WIN11-01 sends the Security, System, and Application logs to the <code>wineventlog</code> index. Sysmon events did not arrive at first because the forwarder's service account could not read the Sysmon log; running the forwarder as LocalSystem fixed it.</p>
+              <aside class="recruiter-note"><strong>Evidence</strong><span>Application, Security, and System events from host WIN11-01 in a <code>stats count by index, sourcetype, host</code> search. The full-size capture in the lab repo shows the counts.</span><strong>Why it matters</strong><span>Confirming that each source lands in the right index with the right sourcetype is the first step of any SIEM onboarding. Detections are only as good as the data behind them.</span></aside>
             </div>
             <figure>
               <a href="assets/soc/14-first-data-wineventlog.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/soc/14-first-data-wineventlog.jpg" alt="Splunk search showing Application, Security, and System event counts from WIN11-01" loading="lazy"></a>
@@ -159,8 +159,8 @@
             <div class="evidence-copy">
               <p class="evidence-step">07 / TROUBLESHOOTING</p>
               <h3>Events hidden by a wrong clock</h3>
-              <p>Sysmon data was arriving but did not show up in "Last 15 minutes". The endpoint's time zone was wrong, so events were stamped about three hours in the future. I fixed the time zone and synced the clock to the domain controller, which also matters for Kerberos and for accurate incident timelines.</p>
-              <aside class="recruiter-note"><strong>What to look for</strong><span>1,692 Sysmon events from WIN11-01, with an Event ID 1 (process creation) record expanded in XML.</span></aside>
+              <p>Sysmon data was arriving but did not appear in a &ldquo;Last 15 minutes&rdquo; search. The workstation's time zone was wrong, so its events were stamped about three hours in the future. I corrected the time zone and synchronized the clock with the domain controller.</p>
+              <aside class="recruiter-note"><strong>Evidence</strong><span>1,692 Sysmon events from WIN11-01, with a process-creation event (Event ID 1) expanded.</span><strong>Why it matters</strong><span>Accurate time is evidence. Skewed clocks hide events from searches, break Kerberos authentication, and corrupt incident timelines.</span></aside>
             </div>
             <figure>
               <a href="assets/soc/15-sysmon-events.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/soc/15-sysmon-events.jpg" alt="Splunk search of index sysmon showing 1,692 events and a process creation event" loading="lazy"></a>
@@ -172,8 +172,8 @@
             <div class="evidence-copy">
               <p class="evidence-step">08 / COVERAGE</p>
               <h3>The domain controller reports in</h3>
-              <p>The Linux forwarder on DC01 sends system logs and Samba's JSON authentication audit logs. Two fixes were needed: file permissions so the forwarder could read the Samba logs, and installing rsyslog because this Ubuntu kept logs only in the journal.</p>
-              <aside class="recruiter-note"><strong>What to look for</strong><span>Both <code>linux</code> (syslog) and <code>samba</code> (samba:json) events from host dc01. With this, all four indexes are receiving data.</span></aside>
+              <p>The Linux forwarder on DC01 sends system logs and Samba's JSON authentication audit logs. Two fixes were needed: read permissions so the forwarder could open the Samba logs, and installing rsyslog, because this Ubuntu release kept logs only in the systemd journal.</p>
+              <aside class="recruiter-note"><strong>Evidence</strong><span>Syslog events in the <code>linux</code> index and Samba JSON audit events in the <code>samba</code> index, both from host dc01. All four log sources are now reporting.</span><strong>Why it matters</strong><span>With endpoint and domain controller logs in one place, a single search can follow an attack from the workstation to the directory.</span></aside>
             </div>
             <figure>
               <a href="assets/soc/17-linux-samba-data.jpg" target="_blank" rel="noopener noreferrer"><img src="assets/soc/17-linux-samba-data.jpg" alt="Splunk search showing syslog and samba JSON events from dc01" loading="lazy"></a>
